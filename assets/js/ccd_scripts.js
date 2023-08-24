@@ -4,5 +4,4 @@ jQuery(document).ready(function ($) {
         $('body').trigger('update_checkout');
     });
 
-    
 });

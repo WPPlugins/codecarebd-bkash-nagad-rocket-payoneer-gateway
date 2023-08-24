@@ -1,9 +1,9 @@
 === CodeCareBD - bKash, Nagad, Rocket, Payoneer Gateway ===
 Contributors: devshakil, codecarebd
 Requires at least: 4.0
-Requires PHP: 5.2
-Tested up to: 6.0.2
-Stable tag: 0.1
+Requires PHP: 7.1
+Tested up to: 6.3
+Stable tag: 0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: bKash, bangladesh, BDT, nagad, ecommerce, online payment, woocommerce, wp, payment gateway, bd payment gateway, Payoneer, woocommerce payment.
@@ -20,7 +20,7 @@ CodeCareBD - bKash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. T
 => This is a WooCommerce based plugin, so WooCommerce plugin must be activated before active this plugin.
 => You must have a (bKash, Nagad, Rocket, Payoneer) account to get payments.
 
-If you have any idea to improve our plugin you can suggest us or you can also get related to this plugin here: [Support Link](https://codecarebd.net/contact)
+If you have any idea to improve our plugin you can suggest us or you can also get related to this plugin here: [Support Link](https://codecarebd.com/contact)
 
 Hope you enjoy using this plugin.
 
@@ -36,3 +36,7 @@ Hope you enjoy using this plugin.
 
 = 9/21/2022 =
 * First release.
+
+
+= 8/24/2023 =
+* Small Fixes.
