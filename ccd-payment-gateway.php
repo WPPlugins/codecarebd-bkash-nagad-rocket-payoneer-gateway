@@ -5,7 +5,7 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 0.3
+ * Version: 0.4
  * Tested up to: 6.3
  * Author URI: https://shakilahamed.com
  * Text Domain: ccd-payment-gateway-domain
@@ -438,6 +438,6 @@ add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'ccd_payment_gate
 function ccd_payment_gateway_action_links($actions)
 {
     $actions[] = '<a href="' . esc_url(get_admin_url(null, 'admin.php?page=wc-settings&tab=checkout')) . '">' . __("Settings", "ccd-payment-gateway-domain") . '</a>';
-    $actions[] = '<a href="https://codecarebd.net/contact" target="_blank">' . esc_html(__("Support", "ccd-payment-gateway-domain")) . '</a>';
+    $actions[] = '<a href="https://codecarebd.com/contact" target="_blank">' . esc_html(__("Support", "ccd-payment-gateway-domain")) . '</a>';
     return $actions;
 }
