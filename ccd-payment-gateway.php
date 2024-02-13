@@ -5,12 +5,12 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 0.4
- * Tested up to: 6.3
+ * Version: 0.5
+ * Tested up to: 6.4.3
  * Author URI: https://shakilahamed.com
  * Text Domain: ccd-payment-gateway-domain
  * 
- * Woocommerce tested up to: 6.9.2
+ * Woocommerce tested up to: 8.5.2
  *
  */
 
@@ -33,9 +33,14 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
 
     add_action('woocommerce_order_details_after_customer_details', 'ccd_additional_info_order_review_fields_function');
 
-    add_filter('manage_edit-shop_order_columns', 'ccd_admin_new_column_function');
+    add_filter('woocommerce_account_orders_columns', 'ccd_admin_new_column_function');
+
+    add_filter( 'manage_woocommerce_page_wc-orders_columns', 'ccd_admin_new_column_function_new_method' );
 
     add_action('manage_shop_order_posts_custom_column', 'ccd_admin_column_value_function', 2);
+
+    add_action('manage_woocommerce_page_wc-orders_custom_column', 'ccd_admin_column_value_function_new_method', 10, 2);
+
 
     add_action('wp_enqueue_scripts', 'ccd_checkout_page_enqueue_script');
 
@@ -205,45 +210,47 @@ function ccd_bkash_admin_order_data_function($order)
 
     if ($order->get_payment_method() == 'ccd_bkash') {
 
-        if (get_post_meta($_GET['post'], '_bkash_number', true)) {
-            $account = sanitize_text_field(get_post_meta($_GET['post'], '_bkash_number', true));
+        if (get_post_meta($_GET['id'], '_bkash_number', true)) {
+            $account = sanitize_text_field(get_post_meta($_GET['id'], '_bkash_number', true));
         }
 
-        if (get_post_meta($_GET['post'], '_bkash_transaction', true)) {
-            $transaction = sanitize_text_field(get_post_meta($_GET['post'], '_bkash_transaction', true));
+
+        if (get_post_meta($_GET['id'], '_bkash_transaction', true)) {
+            $transaction = sanitize_text_field(get_post_meta($_GET['id'], '_bkash_transaction', true));
         }
+
         $account_title = 'bKash No.';
 
         $img_url = plugins_url('assets/img/bkash.png', __FILE__);
     } else if ($order->get_payment_method() == 'ccd_nagad') {
-        if (get_post_meta($_GET['post'], '_ccd_nagad_number', true)) {
-            $account = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_nagad_number', true));
+        if (get_post_meta($_GET['id'], '_ccd_nagad_number', true)) {
+            $account = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_nagad_number', true));
         }
 
-        if (get_post_meta($_GET['post'], '_ccd_nagad_transaction', true)) {
-            $transaction = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_nagad_transaction', true));
+        if (get_post_meta($_GET['id'], '_ccd_nagad_transaction', true)) {
+            $transaction = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_nagad_transaction', true));
         }
         $account_title = 'Nagad No.';
 
         $img_url = plugins_url('assets/img/nagad.png', __FILE__);
     } else if ($order->get_payment_method() == 'ccd_rocket') {
-        if (get_post_meta($_GET['post'], '_ccd_rocket_number', true)) {
-            $account = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_rocket_number', true));
+        if (get_post_meta($_GET['id'], '_ccd_rocket_number', true)) {
+            $account = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_rocket_number', true));
         }
 
-        if (get_post_meta($_GET['post'], '_ccd_rocket_transaction', true)) {
-            $transaction = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_rocket_transaction', true));
+        if (get_post_meta($_GET['id'], '_ccd_rocket_transaction', true)) {
+            $transaction = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_rocket_transaction', true));
         }
         $account_title = 'Rocket No.';
 
         $img_url = plugins_url('assets/img/rocket.png', __FILE__);
     } else if ($order->get_payment_method() == 'ccd_payoneer') {
-        if (get_post_meta($_GET['post'], '_ccd_payoneeer_sender_email', true)) {
-            $account = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_payoneeer_sender_email', true));
+        if (get_post_meta($_GET['id'], '_ccd_payoneeer_sender_email', true)) {
+            $account = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_payoneeer_sender_email', true));
         }
 
-        if (get_post_meta($_GET['post'], '_ccd_payoneer_transaction_id', true)) {
-            $transaction = sanitize_text_field(get_post_meta($_GET['post'], '_ccd_payoneer_transaction_id', true));
+        if (get_post_meta($_GET['id'], '_ccd_payoneer_transaction_id', true)) {
+            $transaction = sanitize_text_field(get_post_meta($_GET['id'], '_ccd_payoneer_transaction_id', true));
         }
         $account_title = 'Payoneer Email: ';
 
@@ -257,7 +264,7 @@ function ccd_bkash_admin_order_data_function($order)
 
 ?>
     <div class="form-field form-field-wide">
-        <img src='<?php echo esc_attr($img_url); ?>' width="150">
+        <img src='<?php echo esc_attr($img_url); ?>' width="150" />
         <table class="wp-list-table widefat fixed striped posts">
             <tbody>
                 <tr>
@@ -370,6 +377,23 @@ function ccd_admin_new_column_function($columns)
 }
 
 
+//new method
+function ccd_admin_new_column_function_new_method( $columns ) {
+    $reordered_columns = array();
+
+    // Inserting columns to a specific location
+    foreach( $columns as $key => $column){
+        $reordered_columns[$key] = $column;
+
+        if( $key ===  'order_status' ){
+            // Inserting after "Status" column
+            $reordered_columns['account_no'] = esc_html__('Account No.', 'ccd-payment-gateway-domain');
+            $reordered_columns['tran_id'] = esc_html__('Transaction ID', 'ccd-payment-gateway-domain');
+        }
+    }
+    return $reordered_columns;
+}
+
 /**
  * Load data in new column
  */
@@ -411,6 +435,48 @@ function ccd_admin_column_value_function($column)
 
 
 
+// new method
+function ccd_admin_column_value_function_new_method( $column, $order ){
+
+    global $post;
+
+    $account = '';
+    if (get_post_meta($order->id, '_bkash_number', true)) {
+        $account = sanitize_text_field(get_post_meta($order->id, '_bkash_number', true)) . ' ( Bkash )';
+    } else if (get_post_meta($order->id, '_ccd_nagad_number', true)) {
+        $account = sanitize_text_field(get_post_meta($order->id, '_ccd_nagad_number', true)) . ' ( Nagad )';
+    } else if (get_post_meta($order->id, '_ccd_rocket_number', true)) {
+        $account = sanitize_text_field(get_post_meta($order->id, '_ccd_rocket_number', true)) . ' ( Rocket )';
+    } else if (get_post_meta($order->id, '_ccd_payoneeer_sender_email', true)) {
+        $account = sanitize_text_field(get_post_meta($order->id, '_ccd_payoneeer_sender_email', true)) . ' ( Payoneer )';
+    }
+
+    $tran_id = '';
+
+    if (get_post_meta($order->id, '_bkash_transaction', true)) {
+        $tran_id = sanitize_text_field(get_post_meta($order->id, '_bkash_transaction', true));
+    } else if (get_post_meta($order->id, '_ccd_nagad_transaction', true)) {
+        $tran_id = sanitize_text_field(get_post_meta($order->id, '_ccd_nagad_transaction', true));
+    } else if (get_post_meta($order->id, '_ccd_rocket_transaction', true)) {
+        $tran_id = sanitize_text_field(get_post_meta($order->id, '_ccd_rocket_transaction', true));
+    } else if (get_post_meta($order->id, '_ccd_payoneer_transaction_id', true)) {
+        $tran_id = sanitize_text_field(get_post_meta($order->id, '_ccd_payoneer_transaction_id', true));
+    }
+
+    switch ( $column )
+    {
+        case 'account_no' :
+            // Get custom order metadata
+            echo esc_attr($account);
+            break;
+
+        case 'tran_id' :
+            // Get custom order metadata
+            echo esc_attr($tran_id);
+            break;
+    }
+}
+
 
 // Enqueue script
 function ccd_checkout_page_enqueue_script()
@@ -425,6 +491,115 @@ function ccd_checkout_page_enqueue_script()
     }
 }
 
+
+
+
+add_action('woocommerce_checkout_process', 'ccd_bkash_payment_validation');
+
+function ccd_bkash_payment_validation() {
+
+    // Checking if payment method is bKash
+    if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_bkash') {
+
+        // Check if bKash number is empty
+        if (empty($_POST['bkash_number'])) {
+            // Debugging message for bKash number validation
+            wc_add_notice(__('Please enter your bKash number.', 'ccd-payment-gateway-domain'), 'error');
+        } else {
+            // Validate bKash number format
+            $bkash_number = $_POST['bkash_number'];
+            if (!preg_match("/^[0-9]{11}$/", $bkash_number)) {
+                wc_add_notice(__('Please enter a valid bKash phone number.', 'ccd-payment-gateway-domain'), 'error');
+            }
+        }
+
+        // Check if bKash transaction ID is empty
+        if (empty($_POST['bkash_transaction_id'])) {
+            // Debugging message for bKash transaction ID validation
+            wc_add_notice(__('Please enter your bKash transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        } elseif (strlen($_POST['bkash_transaction_id']) < 5) {
+            // Check if bKash transaction ID has less than 5 digits
+            wc_add_notice(__('Please enter a valid bKash transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        }
+    }
+
+    // Checking if payment method is nagad
+    if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_nagad') {
+
+        // Check if Nagad number is empty
+        if (empty($_POST['ccd_nagad_number'])) {
+            // Debugging message for Nagad number validation
+            wc_add_notice(__('Please enter your Nagad number.', 'ccd-payment-gateway-domain'), 'error');
+        } else {
+            // Validate bKash number format
+            $ccd_nagad_number = $_POST['ccd_nagad_number'];
+            if (!preg_match("/^[0-9]{11}$/", $ccd_nagad_number)) {
+                wc_add_notice(__('Please enter a valid Nagad phone number.', 'ccd-payment-gateway-domain'), 'error');
+            }
+        }
+
+        // Check if Nagad transaction ID is empty
+        if (empty($_POST['ccd_nagad_transaction_id'])) {
+            // Debugging message for Nagad transaction ID validation
+            wc_add_notice(__('Please enter your Nagad transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        } elseif (strlen($_POST['ccd_nagad_transaction_id']) < 5) {
+            // Check if Nagad transaction ID has less than 5 digits
+            wc_add_notice(__('Please enter a valid Nagad transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        }
+    }
+
+    // Checking if payment method is Rocket
+    if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_rocket') {
+
+        // Check if Rocket number is empty
+        if (empty($_POST['ccd_rocket_number'])) {
+            // Debugging message for Rocket number validation
+            wc_add_notice(__('Please enter your Rocket number.', 'ccd-payment-gateway-domain'), 'error');
+        } else {
+            // Validate Rocket number format
+            $ccd_nagad_number = $_POST['ccd_rocket_number'];
+            if (!preg_match("/^[0-9]{11}$/", $ccd_nagad_number)) {
+                wc_add_notice(__('Please enter a valid Rocket phone number.', 'ccd-payment-gateway-domain'), 'error');
+            }
+        }
+
+        // Check if Rocket transaction ID is empty
+        if (empty($_POST['ccd_rocket_transaction_id'])) {
+            // Debugging message for Rocket transaction ID validation
+            wc_add_notice(__('Please enter your Rocket transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        } elseif (strlen($_POST['ccd_rocket_transaction_id']) < 5) {
+            // Check if Rocket transaction ID has less than 5 digits
+            wc_add_notice(__('Please enter a valid Rocket transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        }
+    }
+
+
+    // Checking if payment method is Payoneer
+    if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_payoneer') {
+
+        // Check if Payoneer sender email is empty
+        if (empty($_POST['ccd_payoneeer_sender_email'])) {
+            // Debugging message for Payoneer sender email validation
+            wc_add_notice(__('Please enter your Payoneer sender email.', 'ccd-payment-gateway-domain'), 'error');
+        } else {
+            // Validate Payoneer sender email format
+            $ccd_payoneer_sender_email = $_POST['ccd_payoneeer_sender_email'];
+            if (!filter_var($ccd_payoneer_sender_email, FILTER_VALIDATE_EMAIL)) {
+                wc_add_notice(__('Please enter a valid Payoneer sender email.', 'ccd-payment-gateway-domain'), 'error');
+            }
+        }
+
+        // Check if Payoneer transaction ID is empty
+        if (empty($_POST['ccd_payoneer_transaction_id'])) {
+            // Debugging message for Payoneer transaction ID validation
+            wc_add_notice(__('Please enter your Payoneer transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        } elseif (strlen($_POST['ccd_payoneer_transaction_id']) < 5) {
+            // Check if Payoneer transaction ID has less than 5 characters
+            wc_add_notice(__('Please enter a valid Payoneer transaction ID.', 'ccd-payment-gateway-domain'), 'error');
+        }
+    }
+
+}
 
 
 
