@@ -1,28 +1,25 @@
-=== CodeCareBD - bKash, Nagad, Rocket, Payoneer Gateway ===
+=== CodeCareBD - Payment Gateway for WooCommerce ===
 Contributors: devshakil, codecarebd
-Requires at least: 5.0
+Requires at least: 6.3
 Requires PHP: 7.1
 Tested up to: 6.4.3
-Stable tag: 0.5
+Stable tag: 0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Tags: bKash, bangladesh, BDT, nagad, ecommerce, online payment, woocommerce, wp, payment gateway, bd payment gateway, Payoneer, woocommerce payment.
+Tags: bKash, nagad, payoneer, rocket, woocommerce paymeny gateway
 
-CodeCareBD - bKash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate bKash, Nagad, Rocket, and Payoneer Payment Gateway. This plugin is very lightweight and easy to use. If you're new to integrating this payment gateway. Then you can follow our below instruction video.
+CodeCareBD - Payment Gateway plugin integrates bKash, Nagad, Rocket, and Payoneer Payment Gateways with WooCommerce. Lightweight and easy to use.
 
-= Demo Video =
+== How to use ==
 
 [youtube https://www.youtube.com/watch?v=yrK5dhQpX68]
 
+== Please note: ==
 
-= Please note: =
+- This is a WooCommerce plugin, requiring WooCommerce activation.
+- You need accounts with bKash, Nagad, Rocket, or Payoneer to receive payments.
 
-=> This is a WooCommerce based plugin, so WooCommerce plugin must be activated before active this plugin.
-=> You must have a (bKash, Nagad, Rocket, Payoneer) account to get payments.
-
-If you have any idea to improve our plugin you can suggest us or you can also get related to this plugin here: [Support Link](https://codecarebd.com/contact)
-
-Hope you enjoy using this plugin.
+For suggestions and support, contact us [here](https://codecarebd.com/contact).
 
 == Screenshots ==
 
@@ -37,7 +34,6 @@ Hope you enjoy using this plugin.
 = 9/21/2022 =
 * First release.
 
-
 = 8/24/2023 =
 * Small Fixes.
 
@@ -45,6 +41,8 @@ Hope you enjoy using this plugin.
 * Bug Fixes.
 
 = 13/02/2024 =
-* Updated Code Based On New Woocommerce Version.
-* Small Issue Fixed.
-* Validation Added.
+* Updated for new WooCommerce version.
+* Fixed validation issues.
+
+= 16/02/2024 =
+* Fixed issues on Single Order Page.
