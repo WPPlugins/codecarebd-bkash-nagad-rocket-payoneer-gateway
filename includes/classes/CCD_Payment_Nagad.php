@@ -107,7 +107,7 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
             echo wpautop(wptexturize("Nagad " . $this->ccd_nagad_account_type . " Number : " . $this->ccd_nagad_number));
         }
 ?>
-        <div class="">
+        <div class="payment_box_ccd_child">
             <table>
                 <tr>
                     <td><label for="ccd_nagad_number"><?php esc_html_e('Nagad Number', "ccd-payment-gateway-domain"); ?></label></td>

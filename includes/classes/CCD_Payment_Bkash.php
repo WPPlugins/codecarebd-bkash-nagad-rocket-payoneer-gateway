@@ -107,7 +107,7 @@ class CCD_Payment_Bkash extends WC_Payment_Gateway
 
 ?>
 
-        <div>
+        <div class="payment_box_ccd_child">
             <table>
                 <tr>
                     <td><label for="bkash_number"><?php esc_html_e('bKash Number', "ccd-payment-gateway-domain"); ?></label></td>

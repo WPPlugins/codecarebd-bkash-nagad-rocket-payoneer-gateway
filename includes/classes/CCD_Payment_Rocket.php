@@ -108,7 +108,7 @@ class CCD_Payment_Rocket extends WC_Payment_Gateway
             echo wpautop(wptexturize("Rocket " . $this->ccd_rocket_account_type . " Number : " . $this->ccd_rocket_number));
         }
 ?>
-        <div class="">
+        <div class="payment_box_ccd_child">
             <table>
                 <tr>
                     <td><label for="ccd_rocket_number"><?php esc_html_e('Rocket Number', "ccd-payment-gateway-domain"); ?></label></td>

@@ -79,7 +79,7 @@ class CCD_Payment_Payoneer extends WC_Payment_Gateway
 
 ?>
 
-        <div>
+        <div class="payment_box_ccd_child">
             <table>
                 <tr>
                     <td><label for="ccd_payoneeer_sender_email"><?php esc_html_e('Payoneer Email', "ccd-payment-gateway-domain"); ?></label></td>
