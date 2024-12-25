@@ -3,6 +3,11 @@
 class CCD_Payment_Payoneer extends WC_Payment_Gateway
 {
 
+    public $ccd_payoneer_recipient_email;
+    public $ccd_payoneer_account_type;
+    public $ccd_payoneer_order_status;
+    public $ccd_payoneer_instructions;
+
     public function __construct()
     {
         $this->id                     = 'ccd_payoneer';
@@ -101,12 +106,12 @@ class CCD_Payment_Payoneer extends WC_Payment_Gateway
         $order = new WC_Order($order_id);
 
         $status = null;
-        if ('wc-' === substr($this->order_status, 0, 3)) {
+        if ('wc-' === substr($this->ccd_payoneer_order_status, 0, 3)) {
 
-            $status = substr($this->order_status, 3);
+            $status = substr($this->ccd_payoneer_order_status, 3);
         } else {
 
-            $status = $this->order_status;
+            $status = $this->ccd_payoneer_order_status;
         }
 
         // Mark as on-hold (we're awaiting the bKash)

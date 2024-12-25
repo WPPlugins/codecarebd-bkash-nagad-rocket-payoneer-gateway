@@ -3,6 +3,12 @@
 class CCD_Payment_Rocket extends WC_Payment_Gateway
 {
 
+    public $ccd_rocket_number;
+    public $ccd_rocket_account_type;
+    public $ccd_rocket_charge;
+    public $cdd_rocket_order_status;
+    public $ccd_rocket_instructions;
+
     public function __construct()
     {
         $this->id                     = 'ccd_rocket';
@@ -76,6 +82,7 @@ class CCD_Payment_Rocket extends WC_Payment_Gateway
                 'default'        => 'no',
                 'description'     => esc_html__('If a product price is 1000 then customer have to pay ( 1000 + 18 ) = 1018 Here 18.5 is Rocket send money charge', "ccd-payment-gateway-domain"),
                 'desc_tip'        => true
+
             ),
             'cdd_rocket_order_status' => array(
                 'title'       => esc_html('Order Status', "ccd-payment-gateway-domain"),
@@ -129,12 +136,12 @@ class CCD_Payment_Rocket extends WC_Payment_Gateway
         $order = new WC_Order($order_id);
 
         $status = null;
-        if ('wc-' === substr($this->order_status, 0, 3)) {
+        if ('wc-' === substr($this->cdd_rocket_order_status, 0, 3)) {
 
-            $status = substr($this->order_status, 3);
+            $status = substr($this->cdd_rocket_order_status, 3);
         } else {
 
-            $status = $this->order_status;
+            $status = $this->cdd_rocket_order_status;
         }
 
         // Mark as on-hold (we're awaiting the bKash)

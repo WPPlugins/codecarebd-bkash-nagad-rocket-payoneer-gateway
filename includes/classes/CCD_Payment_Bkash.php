@@ -3,19 +3,29 @@
 class CCD_Payment_Bkash extends WC_Payment_Gateway
 {
 
+
+    public $bkash_number;
+    public $bkash_account_type;
+    public $bkash_charge;
+    public $bkash_order_status;
+    public $bkash_instructions;
+
     public function __construct()
     {
         $this->id                     = 'ccd_bkash';
-        $this->title                 = $this->get_option('bkash_title', 'Payment With bKash');
-        $this->description             = $this->get_option('bkash_description', 'Please fill up this form to confirm the payment');
-        $this->method_title         = esc_html("bKash Gateway", "ccd-payment-gateway-domain");
+        $this->title                  = $this->get_option('bkash_title', 'Payment With bKash');
+        $this->description            = $this->get_option('bkash_description', 'Please fill up this form to confirm the payment');
+        $this->method_title           = esc_html("bKash Gateway", "ccd-payment-gateway-domain");
         $this->method_description     = esc_html("Take Payments By Bkash. So that we can easily accept payments by Confirming Transaction ID and Customer Billing Number.", "ccd-payment-gateway-domain");
-        $this->bkash_number = $this->get_option('bkash_number');
+
+        // Explicitly declare the properties here.
+        $this->bkash_number           = $this->get_option('bkash_number');
         $this->bkash_account_type     = $this->get_option('bkash_account_type');
-        $this->bkash_charge = $this->get_option('bkash_charge');
-        $this->bkash_order_status = $this->get_option('bkash_order_status');
-        $this->bkash_instructions = $this->get_option('bkash_instructions');
-        $this->has_fields = true;
+        $this->bkash_charge           = $this->get_option('bkash_charge');
+        $this->bkash_order_status     = $this->get_option('bkash_order_status');
+        $this->bkash_instructions     = $this->get_option('bkash_instructions');
+
+        $this->has_fields             = true;
 
         $this->ccd_bkash_payment_options_fields();
         $this->init_settings();
@@ -66,7 +76,8 @@ class CCD_Payment_Bkash extends WC_Payment_Gateway
                     'Agent'        => esc_html('Agent', "ccd-payment-gateway-domain"),
                     'Personal'    => esc_html('Personal', "ccd-payment-gateway-domain")
                 ),
-                'desc_tip'      => true
+                'desc_tip'      => true,
+                'default'    => 'Agent'
             ),
             'bkash_charge'     =>    array(
                 'title'            => esc_html__('Enable bKash Charge', "ccd-payment-gateway-domain"),
@@ -129,12 +140,12 @@ class CCD_Payment_Bkash extends WC_Payment_Gateway
         $order = new WC_Order($order_id);
 
         $status = null;
-        if ('wc-' === substr($this->order_status, 0, 3)) {
+        if ('wc-' === substr($this->bkash_order_status, 0, 3)) {
 
-            $status = substr($this->order_status, 3);
+            $status = substr($this->bkash_order_status, 3);
         } else {
 
-            $status = $this->order_status;
+            $status = $this->bkash_order_status;
         }
 
         // Mark as on-hold (we're awaiting the bKash)

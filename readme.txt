@@ -1,9 +1,9 @@
 === CodeCareBD - Payment Gateway for WooCommerce ===
 Contributors: devshakil, codecarebd
 Requires at least: 6.3
-Requires PHP: 7.1
-Tested up to: 6.4.3
-Stable tag: 0.7
+Requires PHP: 7.3
+Tested up to: 6.7.1
+Stable tag: 0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: bKash, nagad, payoneer, rocket, woocommerce paymeny gateway
@@ -46,3 +46,6 @@ For suggestions and support, contact us [here](https://codecarebd.com/contact).
 
 = 16/02/2024 =
 * Fixed issues on Single Order Page.
+
+= 25/12/2024 =
+* Validation Error Fix.

@@ -3,6 +3,12 @@
 class CCD_Payment_Nagad extends WC_Payment_Gateway
 {
 
+    public $ccd_nagad_number;
+    public $ccd_nagad_account_type;
+    public $ccd_nagad_charge;
+    public $cdd_nagad_order_status;
+    public $ccd_nagad_instructions;
+
     public function __construct()
     {
         $this->id                     = 'ccd_nagad';
@@ -67,7 +73,8 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
                     'Agent'        => esc_html('Agent', "ccd-payment-gateway-domain"),
                     'Personal'    => esc_html('Personal', "ccd-payment-gateway-domain")
                 ),
-                'desc_tip'      => true
+                'desc_tip'      => true,
+                'default'        => 'Agent'
             ),
             'ccd_nagad_charge'     =>    array(
                 'title'            => esc_html__('Enable Nagad Charge', "ccd-payment-gateway-domain"),
@@ -128,12 +135,12 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
         $order = new WC_Order($order_id);
 
         $status = null;
-        if ('wc-' === substr($this->order_status, 0, 3)) {
+        if ('wc-' === substr($this->cdd_nagad_order_status, 0, 3)) {
 
-            $status = substr($this->order_status, 3);
+            $status = substr($this->cdd_nagad_order_status, 3);
         } else {
 
-            $status = $this->order_status;
+            $status = $this->cdd_nagad_order_status;
         }
 
         // Mark as on-hold (we're awaiting the bKash)

@@ -5,12 +5,12 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 0.7
- * Tested up to: 6.4.3
+ * Version: 0.8
+ * Tested up to: 6.7.1
  * Author URI: https://shakilahamed.com
  * Text Domain: ccd-payment-gateway-domain
  * 
- * Woocommerce tested up to: 8.5.2
+ * Woocommerce tested up to: 9.5.1
  *
  */
 
@@ -51,8 +51,8 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
     $bkash_charge = get_option('woocommerce_ccd_bkash_settings');
     $nagad_charge = get_option('woocommerce_ccd_nagad_settings');
     $rocket_charge = get_option('woocommerce_ccd_rocket_settings');
-    if (isset($bkash_charge['bkash_charge']) || isset($bkash_charge['ccd_nagad_charge']) || isset($rocket_charge['ccd_rocket_charge'])) {
-        if ($bkash_charge['bkash_charge'] == 'yes' || $nagad_charge['ccd_nagad_charge'] == 'yes' && $nagad_charge['ccd_rocket_charge'] == 'yes') {
+    if (isset($bkash_charge['bkash_charge']) || isset($nagad_charge['ccd_nagad_charge']) || isset($rocket_charge['ccd_rocket_charge'])) {
+        if ($bkash_charge['bkash_charge'] == 'yes' || $nagad_charge['ccd_nagad_charge'] == 'yes' || $rocket_charge['ccd_rocket_charge'] == 'yes') {
 
 
             add_action('woocommerce_cart_calculate_fees', 'ccd_payment_charge_calculator');
