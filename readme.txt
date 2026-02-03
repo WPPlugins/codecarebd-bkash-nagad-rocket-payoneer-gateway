@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 6.7.4
-Stable tag: 0.9
+Stable tag: 1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: bKash, nagad, payoneer, rocket, woocommerce payment gateway
@@ -30,6 +30,15 @@ For suggestions and support, contact us [here](https://codecarebd.com/contact).
 5. Checkout Page.
 
 == Changelog ==
+
+= 1.0 - 2026-02-03 =
+* SECURITY: Fixed $_POST array access without isset() checks
+* SECURITY: Fixed array offset warnings when payment gateway settings don't exist
+* SECURITY: Added proper sanitization before validation in all payment methods
+* SECURITY: Fixed variable naming issues (Payoneer email was incorrectly named)
+* IMPROVED: Better input validation with defense in depth (isset + empty checks)
+* IMPROVED: Code quality and WordPress coding standards compliance
+* FIXED: PHP notices and warnings on checkout page
 
 = 0.9 - 2025-01-XX =
 * NEW: Added optional Advance Payment feature

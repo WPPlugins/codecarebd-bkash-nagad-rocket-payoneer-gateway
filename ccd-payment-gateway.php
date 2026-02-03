@@ -5,11 +5,11 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 0.9
+ * Version: 1.0
  * Tested up to: 6.7.1
  * Author URI: https://shakilahamed.com
  * Text Domain: ccd-payment-gateway-domain
- * 
+ *
  * Woocommerce tested up to: 9.5.1
  *
  */
@@ -17,7 +17,7 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 // Define plugin constants
-define('CCD_PAYMENT_GATEWAY_VERSION', '0.9');
+define('CCD_PAYMENT_GATEWAY_VERSION', '1.0');
 define('CCD_PAYMENT_GATEWAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CCD_PAYMENT_GATEWAY_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -68,8 +68,18 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
     $bkash_charge = get_option('woocommerce_ccd_bkash_settings');
     $nagad_charge = get_option('woocommerce_ccd_nagad_settings');
     $rocket_charge = get_option('woocommerce_ccd_rocket_settings');
+
+    // Ensure options are arrays before accessing
+    $bkash_charge = is_array($bkash_charge) ? $bkash_charge : array();
+    $nagad_charge = is_array($nagad_charge) ? $nagad_charge : array();
+    $rocket_charge = is_array($rocket_charge) ? $rocket_charge : array();
+
     if (isset($bkash_charge['bkash_charge']) || isset($nagad_charge['ccd_nagad_charge']) || isset($rocket_charge['ccd_rocket_charge'])) {
-        if ($bkash_charge['bkash_charge'] == 'yes' || $nagad_charge['ccd_nagad_charge'] == 'yes' || $rocket_charge['ccd_rocket_charge'] == 'yes') {
+        if (
+            (isset($bkash_charge['bkash_charge']) && $bkash_charge['bkash_charge'] == 'yes') ||
+            (isset($nagad_charge['ccd_nagad_charge']) && $nagad_charge['ccd_nagad_charge'] == 'yes') ||
+            (isset($rocket_charge['ccd_rocket_charge']) && $rocket_charge['ccd_rocket_charge'] == 'yes')
+        ) {
 
 
             add_action('woocommerce_cart_calculate_fees', 'ccd_payment_charge_calculator');
@@ -166,46 +176,38 @@ function ccd_payment_options_init()
  */
 function ccd_bkash_additional_fields_update_function($order_id)
 {
+    // Check if payment_method is set in $_POST
+    if (!isset($_POST['payment_method'])) {
+        return;
+    }
 
     if ($_POST['payment_method'] == 'ccd_bkash') {
-        $bkash_number = sanitize_text_field($_POST['bkash_number']);
-        $bkash_transaction_id = sanitize_text_field($_POST['bkash_transaction_id']);
+        $bkash_number = isset($_POST['bkash_number']) ? sanitize_text_field($_POST['bkash_number']) : '';
+        $bkash_transaction_id = isset($_POST['bkash_transaction_id']) ? sanitize_text_field($_POST['bkash_transaction_id']) : '';
 
-        $number = isset($bkash_number) ? $bkash_number : '';
-        $transaction = isset($bkash_transaction_id) ? $bkash_transaction_id : '';
-
-        update_post_meta($order_id, '_bkash_number', $number);
-        update_post_meta($order_id, '_bkash_transaction', $transaction);
+        update_post_meta($order_id, '_bkash_number', $bkash_number);
+        update_post_meta($order_id, '_bkash_transaction', $bkash_transaction_id);
     } else if ($_POST['payment_method'] == 'ccd_nagad') {
 
-        $nagad_number = sanitize_text_field($_POST['ccd_nagad_number']);
-        $nagad_transaction_id = sanitize_text_field($_POST['ccd_nagad_transaction_id']);
+        $nagad_number = isset($_POST['ccd_nagad_number']) ? sanitize_text_field($_POST['ccd_nagad_number']) : '';
+        $nagad_transaction_id = isset($_POST['ccd_nagad_transaction_id']) ? sanitize_text_field($_POST['ccd_nagad_transaction_id']) : '';
 
-        $number = isset($nagad_number) ? $nagad_number : '';
-        $transaction = isset($nagad_transaction_id) ? $nagad_transaction_id : '';
-
-        update_post_meta($order_id, '_ccd_nagad_number', $number);
-        update_post_meta($order_id, '_ccd_nagad_transaction', $transaction);
+        update_post_meta($order_id, '_ccd_nagad_number', $nagad_number);
+        update_post_meta($order_id, '_ccd_nagad_transaction', $nagad_transaction_id);
     } else if ($_POST['payment_method'] == 'ccd_rocket') {
 
-        $rocket_number = sanitize_text_field($_POST['ccd_rocket_number']);
-        $rocket_transaction_id = sanitize_text_field($_POST['ccd_rocket_transaction_id']);
+        $rocket_number = isset($_POST['ccd_rocket_number']) ? sanitize_text_field($_POST['ccd_rocket_number']) : '';
+        $rocket_transaction_id = isset($_POST['ccd_rocket_transaction_id']) ? sanitize_text_field($_POST['ccd_rocket_transaction_id']) : '';
 
-        $number = isset($rocket_number) ? $rocket_number : '';
-        $transaction = isset($rocket_transaction_id) ? $rocket_transaction_id : '';
-
-        update_post_meta($order_id, '_ccd_rocket_number', $number);
-        update_post_meta($order_id, '_ccd_rocket_transaction', $transaction);
+        update_post_meta($order_id, '_ccd_rocket_number', $rocket_number);
+        update_post_meta($order_id, '_ccd_rocket_transaction', $rocket_transaction_id);
     } else if ($_POST['payment_method'] == 'ccd_payoneer') {
 
-        $rocket_number = sanitize_text_field($_POST['ccd_payoneeer_sender_email']);
-        $rocket_transaction_id = sanitize_text_field($_POST['ccd_payoneer_transaction_id']);
+        $payoneer_email = isset($_POST['ccd_payoneeer_sender_email']) ? sanitize_text_field($_POST['ccd_payoneeer_sender_email']) : '';
+        $payoneer_transaction_id = isset($_POST['ccd_payoneer_transaction_id']) ? sanitize_text_field($_POST['ccd_payoneer_transaction_id']) : '';
 
-        $number = isset($rocket_number) ? $rocket_number : '';
-        $transaction = isset($rocket_transaction_id) ? $rocket_transaction_id : '';
-
-        update_post_meta($order_id, '_ccd_payoneeer_sender_email', $number);
-        update_post_meta($order_id, '_ccd_payoneer_transaction_id', $transaction);
+        update_post_meta($order_id, '_ccd_payoneeer_sender_email', $payoneer_email);
+        update_post_meta($order_id, '_ccd_payoneer_transaction_id', $payoneer_transaction_id);
     } else {
         return;
     }
@@ -565,22 +567,22 @@ function ccd_bkash_payment_validation()
     if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_bkash') {
 
         // Check if bKash number is empty
-        if (empty($_POST['bkash_number'])) {
+        if (!isset($_POST['bkash_number']) || empty($_POST['bkash_number'])) {
             // Debugging message for bKash number validation
             wc_add_notice(__('Please enter your bKash number.', 'ccd-payment-gateway-domain'), 'error');
         } else {
             // Validate bKash number format
-            $bkash_number = $_POST['bkash_number'];
+            $bkash_number = sanitize_text_field($_POST['bkash_number']);
             if (!preg_match("/^[0-9]{11}$/", $bkash_number)) {
                 wc_add_notice(__('Please enter a valid bKash phone number.', 'ccd-payment-gateway-domain'), 'error');
             }
         }
 
         // Check if bKash transaction ID is empty
-        if (empty($_POST['bkash_transaction_id'])) {
+        if (!isset($_POST['bkash_transaction_id']) || empty($_POST['bkash_transaction_id'])) {
             // Debugging message for bKash transaction ID validation
             wc_add_notice(__('Please enter your bKash transaction ID.', 'ccd-payment-gateway-domain'), 'error');
-        } elseif (strlen($_POST['bkash_transaction_id']) < 5) {
+        } elseif (strlen(sanitize_text_field($_POST['bkash_transaction_id'])) < 5) {
             // Check if bKash transaction ID has less than 5 digits
             wc_add_notice(__('Please enter a valid bKash transaction ID.', 'ccd-payment-gateway-domain'), 'error');
         }
@@ -590,22 +592,22 @@ function ccd_bkash_payment_validation()
     if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_nagad') {
 
         // Check if Nagad number is empty
-        if (empty($_POST['ccd_nagad_number'])) {
+        if (!isset($_POST['ccd_nagad_number']) || empty($_POST['ccd_nagad_number'])) {
             // Debugging message for Nagad number validation
             wc_add_notice(__('Please enter your Nagad number.', 'ccd-payment-gateway-domain'), 'error');
         } else {
-            // Validate bKash number format
-            $ccd_nagad_number = $_POST['ccd_nagad_number'];
+            // Validate Nagad number format
+            $ccd_nagad_number = sanitize_text_field($_POST['ccd_nagad_number']);
             if (!preg_match("/^[0-9]{11}$/", $ccd_nagad_number)) {
                 wc_add_notice(__('Please enter a valid Nagad phone number.', 'ccd-payment-gateway-domain'), 'error');
             }
         }
 
         // Check if Nagad transaction ID is empty
-        if (empty($_POST['ccd_nagad_transaction_id'])) {
+        if (!isset($_POST['ccd_nagad_transaction_id']) || empty($_POST['ccd_nagad_transaction_id'])) {
             // Debugging message for Nagad transaction ID validation
             wc_add_notice(__('Please enter your Nagad transaction ID.', 'ccd-payment-gateway-domain'), 'error');
-        } elseif (strlen($_POST['ccd_nagad_transaction_id']) < 5) {
+        } elseif (strlen(sanitize_text_field($_POST['ccd_nagad_transaction_id'])) < 5) {
             // Check if Nagad transaction ID has less than 5 digits
             wc_add_notice(__('Please enter a valid Nagad transaction ID.', 'ccd-payment-gateway-domain'), 'error');
         }
@@ -615,22 +617,22 @@ function ccd_bkash_payment_validation()
     if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_rocket') {
 
         // Check if Rocket number is empty
-        if (empty($_POST['ccd_rocket_number'])) {
+        if (!isset($_POST['ccd_rocket_number']) || empty($_POST['ccd_rocket_number'])) {
             // Debugging message for Rocket number validation
             wc_add_notice(__('Please enter your Rocket number.', 'ccd-payment-gateway-domain'), 'error');
         } else {
             // Validate Rocket number format
-            $ccd_nagad_number = $_POST['ccd_rocket_number'];
-            if (!preg_match("/^[0-9]{11}$/", $ccd_nagad_number)) {
+            $ccd_rocket_number = sanitize_text_field($_POST['ccd_rocket_number']);
+            if (!preg_match("/^[0-9]{11}$/", $ccd_rocket_number)) {
                 wc_add_notice(__('Please enter a valid Rocket phone number.', 'ccd-payment-gateway-domain'), 'error');
             }
         }
 
         // Check if Rocket transaction ID is empty
-        if (empty($_POST['ccd_rocket_transaction_id'])) {
+        if (!isset($_POST['ccd_rocket_transaction_id']) || empty($_POST['ccd_rocket_transaction_id'])) {
             // Debugging message for Rocket transaction ID validation
             wc_add_notice(__('Please enter your Rocket transaction ID.', 'ccd-payment-gateway-domain'), 'error');
-        } elseif (strlen($_POST['ccd_rocket_transaction_id']) < 5) {
+        } elseif (strlen(sanitize_text_field($_POST['ccd_rocket_transaction_id'])) < 5) {
             // Check if Rocket transaction ID has less than 5 digits
             wc_add_notice(__('Please enter a valid Rocket transaction ID.', 'ccd-payment-gateway-domain'), 'error');
         }
@@ -641,22 +643,22 @@ function ccd_bkash_payment_validation()
     if (isset($_POST['payment_method']) && $_POST['payment_method'] === 'ccd_payoneer') {
 
         // Check if Payoneer sender email is empty
-        if (empty($_POST['ccd_payoneeer_sender_email'])) {
+        if (!isset($_POST['ccd_payoneeer_sender_email']) || empty($_POST['ccd_payoneeer_sender_email'])) {
             // Debugging message for Payoneer sender email validation
             wc_add_notice(__('Please enter your Payoneer sender email.', 'ccd-payment-gateway-domain'), 'error');
         } else {
             // Validate Payoneer sender email format
-            $ccd_payoneer_sender_email = $_POST['ccd_payoneeer_sender_email'];
+            $ccd_payoneer_sender_email = sanitize_email($_POST['ccd_payoneeer_sender_email']);
             if (!filter_var($ccd_payoneer_sender_email, FILTER_VALIDATE_EMAIL)) {
                 wc_add_notice(__('Please enter a valid Payoneer sender email.', 'ccd-payment-gateway-domain'), 'error');
             }
         }
 
         // Check if Payoneer transaction ID is empty
-        if (empty($_POST['ccd_payoneer_transaction_id'])) {
+        if (!isset($_POST['ccd_payoneer_transaction_id']) || empty($_POST['ccd_payoneer_transaction_id'])) {
             // Debugging message for Payoneer transaction ID validation
             wc_add_notice(__('Please enter your Payoneer transaction ID.', 'ccd-payment-gateway-domain'), 'error');
-        } elseif (strlen($_POST['ccd_payoneer_transaction_id']) < 5) {
+        } elseif (strlen(sanitize_text_field($_POST['ccd_payoneer_transaction_id'])) < 5) {
             // Check if Payoneer transaction ID has less than 5 characters
             wc_add_notice(__('Please enter a valid Payoneer transaction ID.', 'ccd-payment-gateway-domain'), 'error');
         }
