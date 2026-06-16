@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 7.0
-Stable tag: 1.1
+Stable tag: 1.2
 WC requires at least: 6.3
 WC tested up to: 10.8
 License: GPLv2 or later
@@ -97,6 +97,20 @@ The plugin works with your WooCommerce currency. It is designed primarily for BD
 
 Yes. WooCommerce must be installed and active for this plugin to work.
 
+== Privacy & Data Sharing ==
+
+This plugin can send usage and diagnostic data to the developer to help fix bugs and prioritise features. **This is disabled by default.** Nothing is collected or sent unless you explicitly opt in via the admin notice shown after activation. Declining (or ignoring) the notice leaves the plugin fully functional.
+
+There are two separate, optional opt-ins:
+
+1. Usage & diagnostics. When enabled, we collect: WordPress, PHP, MySQL and WooCommerce versions; your active theme, locale and whether the site is multisite; the plugin version and activation/deactivation/update events; which of the plugin's features are enabled; and a one-way (SHA-256) hash of your site URL. The raw site URL is never sent.
+
+2. Product update emails (separate checkbox). Only if you tick this, we additionally collect your site administrator email to send occasional product updates.
+
+You can change or withdraw your choice at any time from **Settings → Data Sharing** in your WordPress admin. Turning data sharing off stops all collection and requests deletion of previously collected data. Uninstalling does the same.
+
+Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as described in our privacy policy: https://shakvaro.com/wp-insights/privacy
+
 == Screenshots ==
 
 1. Payment Settings (bKash).
@@ -106,6 +120,10 @@ Yes. WooCommerce must be installed and active for this plugin to work.
 5. Checkout Page.
 
 == Changelog ==
+
+= 1.2 - 2026-06-16 =
+* NEW: Optional, privacy-first usage analytics (Shakvaro WP Insights) to help us fix bugs and prioritize features. Disabled by default; nothing is collected unless you opt in. See the "Privacy & Data Sharing" section and manage it any time under Settings -> Data Sharing.
+* NEW: Deletion/erasure request sent and local data cleaned on uninstall.
 
 = 1.1 - 2026-06-12 =
 * NEW: WooCommerce Cart & Checkout Blocks support - all four gateways (bKash, Nagad, Rocket, Payoneer) now appear and work on the block-based checkout (default for new WooCommerce stores).
@@ -136,26 +154,29 @@ Yes. WooCommerce must be installed and active for this plugin to work.
 * FIXED: Remaining payment amount calculation accuracy
 * Updated tested up to WordPress 6.7.4
 
-= 0.8 - 25/12/2024 =
+= 0.8 - 2024-12-25 =
 * Validation Error Fix.
 
-= 16/02/2024 =
+= 0.5 - 2024-02-16 =
 * Fixed issues on Single Order Page.
 
-= 13/02/2024 =
+= 0.4 - 2024-02-13 =
 * Updated for new WooCommerce version.
 * Fixed validation issues.
 
-= 09/01/2023 =
+= 0.3 - 2023-09-01 =
 * Bug Fixes.
 
-= 8/24/2023 =
+= 0.2 - 2023-08-24 =
 * Small Fixes.
 
-= 9/21/2022 =
+= 0.1 - 2022-09-21 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.2 =
+Adds optional, opt-in usage analytics (off by default) to help improve the plugin, with full data-sharing controls and erasure on uninstall.
 
 = 1.1 =
 Adds WooCommerce block checkout support and HPOS compatibility, and fixes order meta storage under HPOS. Recommended for all users on modern WooCommerce.

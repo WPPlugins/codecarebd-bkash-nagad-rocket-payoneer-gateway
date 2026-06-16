@@ -5,7 +5,7 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 1.1
+ * Version: 1.2
  * Requires at least: 6.3
  * Requires PHP: 7.3
  * Tested up to: 7.0
@@ -22,7 +22,7 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 // Define plugin constants
-define('CCD_PAYMENT_GATEWAY_VERSION', '1.1');
+define('CCD_PAYMENT_GATEWAY_VERSION', '1.2');
 define('CCD_PAYMENT_GATEWAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CCD_PAYMENT_GATEWAY_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -979,3 +979,27 @@ function ccd_get_advance_payment_display()
         'remainingAmount' => $remaining_formatted,
     );
 }
+
+/**
+ * Shakvaro WP Insights — opt-in, privacy-first usage telemetry.
+ * Disabled by default; nothing is sent unless the site admin opts in.
+ * See readme "Privacy & Data Sharing" and https://shakvaro.com/wp-insights/privacy
+ */
+require_once __DIR__ . '/vendor/shakvaro-wp-insights/load.php';
+add_action('shakvaro_wp_insights_loaded', function () {
+    \Shakvaro\WP\Insights\Insights::register(array(
+        'slug'           => 'codecarebd-bkash-nagad-rocket-payoneer-gateway',
+        'name'           => 'CodeCareBD - Payment Gateway',
+        'version'        => defined('CCD_PAYMENT_GATEWAY_VERSION') ? CCD_PAYMENT_GATEWAY_VERSION : '1.2',
+        'plugin_file'    => __FILE__,
+        'api_key'        => 'pk_codecarebd_bkash_nag_y44dKm9du3BifdGZ',
+        'signing_secret' => 'aZp4Z11ignSgGT7XDsfJ0GDvXsfGST4IIHxR4IphgwvnKCBA',
+        'endpoint'       => 'https://track.shakvaro.cloud',
+    ))
+    ->track_feature('gateway_bkash', function () { $s = get_option('woocommerce_ccd_bkash_settings'); return is_array($s) && (isset($s['enabled']) ? $s['enabled'] : '') === 'yes'; })
+    ->track_feature('gateway_nagad', function () { $s = get_option('woocommerce_ccd_nagad_settings'); return is_array($s) && (isset($s['enabled']) ? $s['enabled'] : '') === 'yes'; })
+    ->track_feature('gateway_rocket', function () { $s = get_option('woocommerce_ccd_rocket_settings'); return is_array($s) && (isset($s['enabled']) ? $s['enabled'] : '') === 'yes'; })
+    ->track_feature('gateway_payoneer', function () { $s = get_option('woocommerce_ccd_payoneer_settings'); return is_array($s) && (isset($s['enabled']) ? $s['enabled'] : '') === 'yes'; })
+    ->track_feature('advance_payment', function () { return get_option('ccd_enable_advance_payment', 'no') === 'yes'; })
+    ->add_deactivation_survey();
+});
