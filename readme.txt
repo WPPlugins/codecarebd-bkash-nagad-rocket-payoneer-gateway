@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 7.0
-Stable tag: 1.3
+Stable tag: 1.3.1
 WC requires at least: 6.3
 WC tested up to: 10.8
 License: GPLv2 or later
@@ -120,6 +120,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 5. Checkout Page.
 
 == Changelog ==
+
+= 1.3.1 - 2026-06-20 =
+* FIXED: Deleting then reinstalling the plugin no longer creates a duplicate record in usage analytics — the install identity is now derived from the site, so a reinstall reuses the same record. (Shakvaro WP Insights SDK 1.2.7.)
 
 = 1.3 - 2026-06-20 =
 * FIXED: Activation event now correctly reported to Shakvaro WP Insights on plugin (re)activation.
