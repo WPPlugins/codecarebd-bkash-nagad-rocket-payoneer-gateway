@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 7.0
-Stable tag: 1.2
+Stable tag: 1.3
 WC requires at least: 6.3
 WC tested up to: 10.8
 License: GPLv2 or later
@@ -121,6 +121,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 
 == Changelog ==
 
+= 1.3 - 2026-06-20 =
+* FIXED: Activation event now correctly reported to Shakvaro WP Insights on plugin (re)activation.
+
 = 1.2 - 2026-06-16 =
 * NEW: Optional, privacy-first usage analytics (Shakvaro WP Insights) to help us fix bugs and prioritize features. Disabled by default; nothing is collected unless you opt in. See the "Privacy & Data Sharing" section and manage it any time under Settings -> Data Sharing.
 * NEW: Deletion/erasure request sent and local data cleaned on uninstall.
@@ -142,7 +145,7 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 * IMPROVED: Code quality and WordPress coding standards compliance
 * FIXED: PHP notices and warnings on checkout page
 
-= 0.9 - 2025-01-XX =
+= 0.9 - 2025-11-28 =
 * NEW: Added optional Advance Payment feature
 * NEW: Custom order status "Advance Received" for advance payments
 * NEW: Customers can pay only delivery/shipping charge as advance payment
@@ -174,6 +177,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3 =
+Fixes activation event tracking in Shakvaro WP Insights so (re)activations are correctly reported.
 
 = 1.2 =
 Adds optional, opt-in usage analytics (off by default) to help improve the plugin, with full data-sharing controls and erasure on uninstall.
