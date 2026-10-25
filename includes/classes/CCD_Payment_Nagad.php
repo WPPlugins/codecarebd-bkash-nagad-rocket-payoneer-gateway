@@ -24,6 +24,7 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
         $this->has_fields = true;
 
         $this->ccd_nagad_payment_options_fields();
+        $this->form_fields = ccd_extend_form_fields($this->id, $this->form_fields);
         $this->init_settings();
 
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
@@ -100,13 +101,7 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
     {
         global $woocommerce;
 
-        $ccd_nagad_charge = '';
-
-        if (($this->ccd_nagad_charge == 'yes')) {
-            $ccd_nagad_charge = '<div class="ccd_extra_charge_note">' . wpautop(wptexturize(esc_html__(' Note: 1.45% Nagad "Send Money" cost will be added with the net price. Total amount: ', "ccd-payment-gateway-domain") . ' ' . get_woocommerce_currency_symbol() . $woocommerce->cart->total)) . '</div>';
-        }
-
-        echo $ccd_nagad_charge;
+        ccd_render_charge_note($this->id);
 
         // Check if advance payment is enabled
         $advance_payment_enabled = get_option('ccd_enable_advance_payment', 'no') === 'yes';
@@ -163,10 +158,7 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
         }
 
         echo wpautop(wptexturize(esc_html__($this->description, "ccd-payment-gateway-domain")));
-
-        if (isset($this->ccd_nagad_account_type)) {
-            echo wpautop(wptexturize("Nagad " . $this->ccd_nagad_account_type . " Number : " . $this->ccd_nagad_number));
-        }
+        ccd_render_account_box($this->id);
 ?>
         <div class="payment_box_ccd_child">
             <table>

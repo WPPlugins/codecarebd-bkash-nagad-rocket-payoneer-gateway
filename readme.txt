@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 7.1
-Stable tag: 1.3.3
+Stable tag: 1.4.0
 WC requires at least: 6.3
 WC tested up to: 11.2
 License: GPLv2 or later
@@ -33,9 +33,11 @@ This makes it the perfect **bKash WooCommerce payment gateway** (and Nagad / Roc
 
 * Accept payments via **bKash, Nagad, Rocket and Payoneer**.
 * Choose **Agent** or **Personal** account type for each gateway.
-* Show your receiving number/email and custom instructions on the checkout page.
+* Show your receiving number/email and custom instructions on the checkout page, with a one-click **Copy** button.
+* Show your **payment QR code** (bKash, Nagad, Rocket or Bangla QR) at checkout so customers can scan to pay.
 * Collect the customer's **sender number and Transaction ID** for easy verification.
-* Optional **send money charge** (e.g. bKash 1.85%, Nagad 1.45%) added automatically to the order total.
+* **Duplicate Transaction ID protection** - a Transaction ID that was already used for another order is rejected at checkout, stopping fake or reused payment claims.
+* Optional **send money charge** per gateway, as a percentage (e.g. bKash 1.85%) or a fixed amount, added automatically to the order total and updated live on both classic and block checkout.
 * **Advance / partial payment** - let customers pay only the delivery charge in advance, with a custom "Advance Received" order status (great for reducing fake cash-on-delivery orders).
 * Transaction ID and account number shown on the **admin order screen** and order list columns.
 * Custom **thank-you page message** and order email instructions per gateway.
@@ -89,6 +91,14 @@ Yes. The plugin declares HPOS compatibility and stores all order data using the 
 
 Yes. Enable the Advance Payment option and customers can pay just the shipping/delivery charge up front. The order is marked "Advance Received" and the remaining amount is shown to you and the customer.
 
+= What happens if a customer enters a Transaction ID that was already used? =
+
+The order is not placed and the customer sees a message asking them to check the Transaction ID. Failed and cancelled orders are ignored, so a customer can retry after a failed attempt. Developers can turn the check off with the `ccd_block_duplicate_transaction_id` filter (return `false`).
+
+= How do I add my QR code? =
+
+Go to WooCommerce > Settings > Payments, open bKash, Nagad or Rocket, and use the "Select image" button next to "QR Code Image". The QR code appears on the checkout page under your number.
+
 = Which currencies are supported? =
 
 The plugin works with your WooCommerce currency. It is designed primarily for BDT (Bangladeshi Taka) but does not restrict the store currency.
@@ -120,6 +130,15 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 5. Checkout Page.
 
 == Changelog ==
+
+= 1.4.0 - 2026-10-25 =
+* NEW: Duplicate Transaction ID protection. A Transaction ID already used on another order is rejected at checkout (classic and block checkout). Failed and cancelled orders are ignored.
+* NEW: One-click "Copy" button next to your receiving number/email at checkout.
+* NEW: QR code image per gateway (bKash, Nagad, Rocket), shown at checkout. Pick it with the Media Library button in the gateway settings.
+* NEW: Configurable send money charge per gateway: percentage or fixed amount. Existing settings keep their previous rate (bKash 1.85%, Nagad 1.45%, Rocket 1.8%).
+* FIXED: On block checkout, the send money charge now updates as soon as the customer selects a payment method.
+* FIXED: The Rocket charge note was shown twice on classic checkout.
+* NEW: A one-time, dismissible request to rate the plugin after your store receives 10 orders through it.
 
 = 1.3.3 - 2026-10-25 =
 * FIXED: Nagad and Payoneer payment instructions are now included in customer order emails (previously missing, and a PHP warning was logged).
@@ -191,6 +210,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 * First release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds duplicate Transaction ID protection, a Copy button and QR code at checkout, and configurable percentage or fixed send money charges. Existing charge settings are kept.
 
 = 1.3.3 =
 Fixes missing Nagad/Payoneer instructions in customer emails and missing admin order columns on legacy order storage. Tested with WordPress 7.1 and WooCommerce 11.2.

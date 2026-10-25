@@ -70,7 +70,7 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
             wp_register_script(
                 $handle,
                 CCD_PAYMENT_GATEWAY_PLUGIN_URL . 'assets/js/blocks/ccd-blocks.js',
-                array('wc-blocks-registry', 'wc-settings', 'wp-element', 'wp-html-entities', 'wp-i18n'),
+                array('wc-blocks-registry', 'wc-blocks-checkout', 'wc-settings', 'wp-element', 'wp-html-entities', 'wp-i18n', 'wp-data'),
                 CCD_PAYMENT_GATEWAY_VERSION,
                 true
             );
@@ -95,11 +95,6 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
                 'title_key'        => 'bkash_title',
                 'title_default'    => __('Payment With bKash', 'ccd-payment-gateway-domain'),
                 'desc_key'         => 'bkash_description',
-                'number_key'       => 'bkash_number',
-                'type_key'         => 'bkash_account_type',
-                'charge_key'       => 'bkash_charge',
-                'charge_label'     => __('Note: 1.85% bKash "Send Money" cost will be added with the net price.', 'ccd-payment-gateway-domain'),
-                'account_label'    => 'bKash',
                 'icon'             => 'assets/img/bkash.png',
                 'fields'           => array(
                     array('name' => 'bkash_number', 'label' => __('bKash Number', 'ccd-payment-gateway-domain'), 'placeholder' => 'Ex. 018XXXXXXXX', 'type' => 'tel'),
@@ -110,11 +105,6 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
                 'title_key'        => 'ccd_nagad_title',
                 'title_default'    => __('Payment With Nagad', 'ccd-payment-gateway-domain'),
                 'desc_key'         => 'ccd_nagad_description',
-                'number_key'       => 'ccd_nagad_number',
-                'type_key'         => 'ccd_nagad_account_type',
-                'charge_key'       => 'ccd_nagad_charge',
-                'charge_label'     => __('Note: 1.45% Nagad "Send Money" cost will be added with the net price.', 'ccd-payment-gateway-domain'),
-                'account_label'    => 'Nagad',
                 'icon'             => 'assets/img/nagad.png',
                 'fields'           => array(
                     array('name' => 'ccd_nagad_number', 'label' => __('Nagad Number', 'ccd-payment-gateway-domain'), 'placeholder' => 'Ex. 018XXXXXXXX', 'type' => 'tel'),
@@ -125,11 +115,6 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
                 'title_key'        => 'ccd_rocket_title',
                 'title_default'    => __('Payment With Rocket', 'ccd-payment-gateway-domain'),
                 'desc_key'         => 'ccd_rocket_description',
-                'number_key'       => 'ccd_rocket_number',
-                'type_key'         => 'ccd_rocket_account_type',
-                'charge_key'       => 'ccd_rocket_charge',
-                'charge_label'     => __('Note: 1.85% Rocket "Send Money" cost will be added with the net price.', 'ccd-payment-gateway-domain'),
-                'account_label'    => 'Rocket',
                 'icon'             => 'assets/img/rocket.png',
                 'fields'           => array(
                     array('name' => 'ccd_rocket_number', 'label' => __('Rocket Number', 'ccd-payment-gateway-domain'), 'placeholder' => 'Ex. 018XXXXXXXX', 'type' => 'tel'),
@@ -140,11 +125,6 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
                 'title_key'        => 'ccd_payoneer_title',
                 'title_default'    => __('Payment With Payoneer', 'ccd-payment-gateway-domain'),
                 'desc_key'         => 'ccd_payoneer_description',
-                'number_key'       => 'ccd_payoneer_recipient_email',
-                'type_key'         => '',
-                'charge_key'       => '',
-                'charge_label'     => '',
-                'account_label'    => 'Payoneer',
                 'icon'             => 'assets/img/payoneer.png',
                 'fields'           => array(
                     array('name' => 'ccd_payoneeer_sender_email', 'label' => __('Payoneer Email', 'ccd-payment-gateway-domain'), 'placeholder' => 'Ex. example@example.com', 'type' => 'email'),
@@ -171,33 +151,17 @@ class CCD_Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integra
         $title       = !empty($this->settings[$config['title_key']]) ? $this->settings[$config['title_key']] : $config['title_default'];
         $description = isset($this->settings[$config['desc_key']]) ? $this->settings[$config['desc_key']] : '';
 
-        // Receiver account/email line shown to the customer.
-        $account_info = '';
-        if (!empty($config['number_key']) && !empty($this->settings[$config['number_key']])) {
-            $receiver = $this->settings[$config['number_key']];
-            if ('ccd_payoneer' === $this->name) {
-                $account_info = sprintf(
-                    /* translators: %s: Payoneer recipient email */
-                    __('Payoneer Recipient Email : %s', 'ccd-payment-gateway-domain'),
-                    $receiver
-                );
-            } else {
-                $account_type = (!empty($config['type_key']) && !empty($this->settings[$config['type_key']])) ? $this->settings[$config['type_key']] : '';
-                $account_info = trim(sprintf('%s %s Number : %s', $config['account_label'], $account_type, $receiver));
-            }
-        }
-
-        // Charge note (only when the "send money" charge is enabled).
-        $charge_note = '';
-        if (!empty($config['charge_key']) && isset($this->settings[$config['charge_key']]) && 'yes' === $this->settings[$config['charge_key']]) {
-            $charge_note = $config['charge_label'];
-        }
+        // Receiving account (with copy button) and optional QR code.
+        $account = ccd_get_account_display($this->name);
 
         return array(
             'title'          => wp_strip_all_tags($title),
             'description'    => wp_strip_all_tags($description),
-            'accountInfo'    => $account_info,
-            'chargeNote'     => $charge_note,
+            'accountText'    => $account['text'],
+            'accountValue'   => $account['value'],
+            'qrCode'         => $account['qr'],
+            'chargeNote'     => ccd_get_charge_note($this->name),
+            'anyCharge'      => ccd_any_charge_enabled(),
             'icon'           => CCD_PAYMENT_GATEWAY_PLUGIN_URL . $config['icon'],
             'fields'         => $config['fields'],
             'advancePayment' => ccd_get_advance_payment_display(),

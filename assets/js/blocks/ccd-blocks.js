@@ -22,6 +22,75 @@
     var GATEWAYS = ['ccd_bkash', 'ccd_nagad', 'ccd_rocket', 'ccd_payoneer'];
 
     /**
+     * Copy the button's data-ccd-copy value and briefly show "Copied!".
+     *
+     * @param {HTMLElement} btn Copy button.
+     */
+    function copyText(btn) {
+        var text = btn.getAttribute('data-ccd-copy') || '';
+        var label = btn.textContent;
+        var done = function () {
+            btn.textContent = btn.getAttribute('data-ccd-copied') || label;
+            setTimeout(function () { btn.textContent = label; }, 1500);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else {
+            fallbackCopy(text);
+            done();
+        }
+    }
+
+    function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+    }
+
+    /**
+     * Keep the send money charge in sync with the selected payment method:
+     * tell the Store API cart which method is active so fees are recalculated.
+     */
+    function watchPaymentMethod() {
+        var data = window.wp && window.wp.data;
+        var blocksCheckout = window.wc && window.wc.blocksCheckout;
+        if (!data || !blocksCheckout || !blocksCheckout.extensionCartUpdate) {
+            return;
+        }
+        var anyCharge = GATEWAYS.some(function (id) {
+            var d = getSetting(id + '_data', null);
+            return d && d.anyCharge;
+        });
+        if (!anyCharge) {
+            return;
+        }
+        var last = null;
+        data.subscribe(function () {
+            var store = data.select('wc/store/payment');
+            if (!store || !store.getActivePaymentMethod) {
+                return;
+            }
+            var method = store.getActivePaymentMethod();
+            if (!method || method === last) {
+                return;
+            }
+            last = method;
+            blocksCheckout.extensionCartUpdate({
+                namespace: 'ccd-payment-gateway',
+                data: { payment_method: method }
+            });
+        });
+    }
+
+    watchPaymentMethod();
+
+    /**
      * Client-side validation mirroring the server (ccd_validate_payment_fields).
      *
      * @param {string} id     Gateway id.
@@ -108,9 +177,33 @@
                 children.push(el('p', { key: 'desc' }, decodeEntities(data.description)));
             }
 
-            if (data.accountInfo) {
-                children.push(el('p', { key: 'account', className: 'ccd-blocks-account-info' },
-                    el('strong', null, decodeEntities(data.accountInfo))));
+            if (data.accountValue) {
+                children.push(el('p', { key: 'account', className: 'ccd-account-info ccd-blocks-account-info' }, [
+                    decodeEntities(data.accountText) + ' ',
+                    el('strong', { key: 'v', className: 'ccd-account-value' }, decodeEntities(data.accountValue)),
+                    ' ',
+                    el('button', {
+                        key: 'c',
+                        type: 'button',
+                        className: 'ccd-copy-btn',
+                        'data-ccd-copy': data.accountValue,
+                        'data-ccd-copied': __('Copied!', 'ccd-payment-gateway-domain'),
+                        onClick: function (e) {
+                            // The classic checkout script also listens for .ccd-copy-btn clicks.
+                            e.preventDefault();
+                            e.stopPropagation();
+                            copyText(e.currentTarget);
+                        }
+                    }, __('Copy', 'ccd-payment-gateway-domain'))
+                ]));
+            }
+
+            if (data.qrCode) {
+                children.push(el('p', { key: 'qr', className: 'ccd-qr-code' }, [
+                    el('img', { key: 'i', src: data.qrCode, alt: __('Scan to pay', 'ccd-payment-gateway-domain'), loading: 'lazy' }),
+                    el('br', { key: 'b' }),
+                    el('small', { key: 's' }, __('Scan this QR code with your app to pay', 'ccd-payment-gateway-domain'))
+                ]));
             }
 
             if (data.chargeNote) {

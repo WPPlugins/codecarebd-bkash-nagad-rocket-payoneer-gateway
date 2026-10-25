@@ -5,7 +5,7 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 1.3.3
+ * Version: 1.4.0
  * Requires at least: 6.3
  * Requires PHP: 7.3
  * Tested up to: 7.1
@@ -22,7 +22,7 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 // Define plugin constants
-define('CCD_PAYMENT_GATEWAY_VERSION', '1.3.3');
+define('CCD_PAYMENT_GATEWAY_VERSION', '1.4.0');
 define('CCD_PAYMENT_GATEWAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CCD_PAYMENT_GATEWAY_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -107,66 +107,8 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
     add_action('admin_init', 'ccd_register_advance_payment_settings');
 
 
-    /**
-     * If charge is activated
-     */
-    $bkash_charge = get_option('woocommerce_ccd_bkash_settings');
-    $nagad_charge = get_option('woocommerce_ccd_nagad_settings');
-    $rocket_charge = get_option('woocommerce_ccd_rocket_settings');
-
-    // Ensure options are arrays before accessing
-    $bkash_charge = is_array($bkash_charge) ? $bkash_charge : array();
-    $nagad_charge = is_array($nagad_charge) ? $nagad_charge : array();
-    $rocket_charge = is_array($rocket_charge) ? $rocket_charge : array();
-
-    if (isset($bkash_charge['bkash_charge']) || isset($nagad_charge['ccd_nagad_charge']) || isset($rocket_charge['ccd_rocket_charge'])) {
-        if (
-            (isset($bkash_charge['bkash_charge']) && $bkash_charge['bkash_charge'] == 'yes') ||
-            (isset($nagad_charge['ccd_nagad_charge']) && $nagad_charge['ccd_nagad_charge'] == 'yes') ||
-            (isset($rocket_charge['ccd_rocket_charge']) && $rocket_charge['ccd_rocket_charge'] == 'yes')
-        ) {
-
-
-            add_action('woocommerce_cart_calculate_fees', 'ccd_payment_charge_calculator');
-            function ccd_payment_charge_calculator()
-            {
-
-                global $woocommerce;
-                $available_gateways = $woocommerce->payment_gateways->get_available_payment_gateways();
-                $current_gateway = '';
-
-                if (!empty($available_gateways)) {
-                    if (isset($woocommerce->session->chosen_payment_method) && isset($available_gateways[$woocommerce->session->chosen_payment_method])) {
-                        $current_gateway = $available_gateways[$woocommerce->session->chosen_payment_method];
-                    }
-                }
-
-                if ($current_gateway != '') {
-
-                    $current_gateway_id = $current_gateway->id;
-
-                    if (is_admin() && !defined('DOING_AJAX')) {
-                        return;
-                    }
-
-
-                    if ($current_gateway_id == 'ccd_bkash') {
-                        $percentage = 0.0185;
-                        $surcharge = round($woocommerce->cart->cart_contents_total * $percentage);
-                        $woocommerce->cart->add_fee(esc_html__('bKash Charge', 'ccd-payment-gateway-domain'), $surcharge, true, '');
-                    } else if ($current_gateway_id == 'ccd_nagad') {
-                        $percentage = 0.0145;
-                        $surcharge = round($woocommerce->cart->cart_contents_total * $percentage);
-                        $woocommerce->cart->add_fee(esc_html__('Nagad Charge', 'ccd-payment-gateway-domain'), $surcharge, true, '');
-                    } else if ($current_gateway_id == 'ccd_rocket') {
-                        $percentage = 0.018;
-                        $surcharge = round($woocommerce->cart->cart_contents_total * $percentage);
-                        $woocommerce->cart->add_fee(esc_html__('Rocket Charge', 'ccd-payment-gateway-domain'), $surcharge, true, '');
-                    }
-                }
-            }
-        }
-    }
+    // Shared features: charge, duplicate transaction ID check, account box, review notice.
+    require_once __DIR__ . '/includes/ccd-features.php';
 } else {
 
     //notice if Woocommerce isn't installed properly
@@ -279,9 +221,10 @@ function ccd_save_payment_fields($order, $method, $data)
  *
  * @param string $method Gateway id.
  * @param array  $data   Associative array of submitted field values.
+ * @param int    $exclude_order_id Order being placed (ignored by the duplicate transaction ID check).
  * @return string[]
  */
-function ccd_validate_payment_fields($method, $data)
+function ccd_validate_payment_fields($method, $data, $exclude_order_id = 0)
 {
     $errors = array();
 
@@ -326,6 +269,10 @@ function ccd_validate_payment_fields($method, $data)
         } elseif (strlen($trx) < 5) {
             $errors[] = __('Please enter a valid Payoneer transaction ID.', 'ccd-payment-gateway-domain');
         }
+    }
+
+    if (empty($errors) && function_exists('ccd_duplicate_transaction_errors')) {
+        $errors = ccd_duplicate_transaction_errors($method, $data, $exclude_order_id);
     }
 
     return $errors;
@@ -392,7 +339,7 @@ function ccd_blocks_update_order_from_request($order, $request)
     }
 
     // Validate; throw to abort the order with a customer-visible message.
-    $errors = ccd_validate_payment_fields($method, $payment_data);
+    $errors = ccd_validate_payment_fields($method, $payment_data, $order->get_id());
     if (!empty($errors)) {
         throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
             'ccd_payment_validation_error',
@@ -737,7 +684,10 @@ function ccd_bkash_payment_validation()
         }
     }
 
-    foreach (ccd_validate_payment_fields($method, $data) as $error) {
+    // A previous failed attempt may have left a pending order with this transaction ID.
+    $awaiting = (WC()->session) ? absint(WC()->session->get('order_awaiting_payment')) : 0;
+
+    foreach (ccd_validate_payment_fields($method, $data, $awaiting) as $error) {
         wc_add_notice($error, 'error');
     }
 }
