@@ -5,13 +5,13 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 1.3.2
+ * Version: 1.3.3
  * Requires at least: 6.3
  * Requires PHP: 7.3
- * Tested up to: 7.0
+ * Tested up to: 7.1
  * Requires Plugins: woocommerce
  * WC requires at least: 6.3
- * WC tested up to: 10.8
+ * WC tested up to: 11.2
  * Author URI: https://shakilahamed.com
  * Text Domain: ccd-payment-gateway-domain
  * License: GPLv2 or later
@@ -22,7 +22,7 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 // Define plugin constants
-define('CCD_PAYMENT_GATEWAY_VERSION', '1.3.2');
+define('CCD_PAYMENT_GATEWAY_VERSION', '1.3.3');
 define('CCD_PAYMENT_GATEWAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CCD_PAYMENT_GATEWAY_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -83,6 +83,8 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
     add_action('woocommerce_my_account_my_orders_column_tran_id', 'ccd_account_orders_tran_id_column');
 
     add_filter('manage_woocommerce_page_wc-orders_columns', 'ccd_admin_new_column_function_new_method');
+
+    add_filter('manage_edit-shop_order_columns', 'ccd_admin_new_column_function_new_method');
 
     add_action('manage_shop_order_posts_custom_column', 'ccd_admin_column_value_function', 2);
 

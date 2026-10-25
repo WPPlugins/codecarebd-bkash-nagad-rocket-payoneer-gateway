@@ -239,7 +239,7 @@ class CCD_Payment_Rocket extends WC_Payment_Gateway
         }
 
         // Reduce stock levels
-        $order->reduce_order_stock();
+        wc_reduce_stock_levels($order->get_id());
 
         // Remove cart
         $woocommerce->cart->empty_cart();

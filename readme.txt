@@ -2,10 +2,10 @@
 Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
-Tested up to: 7.0
-Stable tag: 1.3.2
+Tested up to: 7.1
+Stable tag: 1.3.3
 WC requires at least: 6.3
-WC tested up to: 10.8
+WC tested up to: 11.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Tags: bkash, nagad, rocket, woocommerce, payment-gateway
@@ -121,6 +121,12 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 
 == Changelog ==
 
+= 1.3.3 - 2026-10-25 =
+* FIXED: Nagad and Payoneer payment instructions are now included in customer order emails (previously missing, and a PHP warning was logged).
+* FIXED: Account No. and Transaction ID columns now appear in the admin Orders list when WooCommerce uses legacy (posts) order storage.
+* IMPROVED: Replaced the deprecated WC_Order::reduce_order_stock() call with wc_reduce_stock_levels().
+* IMPROVED: Tested with WordPress 7.1 and WooCommerce 11.2.
+
 = 1.3.2 - 2026-10-25 =
 * FIXED: PHP warning "Undefined array key order_actions" on the My Account > Orders page. The plugin now uses WooCommerce's correct "order-actions" column key, so the Actions column stays in place.
 * FIXED: Account No. and Transaction ID columns on the My Account > Orders page now show their values instead of empty cells.
@@ -185,6 +191,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+Fixes missing Nagad/Payoneer instructions in customer emails and missing admin order columns on legacy order storage. Tested with WordPress 7.1 and WooCommerce 11.2.
 
 = 1.3.2 =
 Fixes a PHP warning on the My Account > Orders page and shows Account No. / Transaction ID values there.

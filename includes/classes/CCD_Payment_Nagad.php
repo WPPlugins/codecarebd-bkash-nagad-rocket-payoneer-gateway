@@ -238,7 +238,7 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
         }
 
         // Reduce stock levels
-        $order->reduce_order_stock();
+        wc_reduce_stock_levels($order->get_id());
 
         // Remove cart
         $woocommerce->cart->empty_cart();
@@ -269,8 +269,8 @@ class CCD_Payment_Nagad extends WC_Payment_Gateway
     {
         if ($order->get_payment_method() != $this->id)
             return;
-        if ($this->instructions && !$sent_to_admin && $this->id === $order->get_payment_method()) {
-            echo wpautop(wptexturize($this->instructions)) . PHP_EOL;
+        if ($this->ccd_nagad_instructions && !$sent_to_admin && $this->id === $order->get_payment_method()) {
+            echo wpautop(wptexturize($this->ccd_nagad_instructions)) . PHP_EOL;
         }
     }
 }
