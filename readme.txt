@@ -3,7 +3,7 @@ Contributors: devshakil, codecarebd, shakvaro
 Requires at least: 6.3
 Requires PHP: 7.3
 Tested up to: 7.0
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 WC requires at least: 6.3
 WC tested up to: 10.8
 License: GPLv2 or later
@@ -121,8 +121,13 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 
 == Changelog ==
 
+= 1.3.2 - 2026-10-25 =
+* FIXED: PHP warning "Undefined array key order_actions" on the My Account > Orders page. The plugin now uses WooCommerce's correct "order-actions" column key, so the Actions column stays in place.
+* FIXED: Account No. and Transaction ID columns on the My Account > Orders page now show their values instead of empty cells.
+
 = 1.3.1 - 2026-06-20 =
 * FIXED: Deleting then reinstalling the plugin no longer creates a duplicate record in usage analytics — the install identity is now derived from the site, so a reinstall reuses the same record. (Shakvaro WP Insights SDK 1.2.7.)
+* FIXED: Plugin deletion no longer causes a critical error on sites that have another Shakvaro plugin installed (class redeclaration in uninstall.php).
 
 = 1.3 - 2026-06-20 =
 * FIXED: Activation event now correctly reported to Shakvaro WP Insights on plugin (re)activation.
@@ -180,6 +185,9 @@ Data is sent over HTTPS to https://track.shakvaro.cloud and is handled as descri
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+Fixes a PHP warning on the My Account > Orders page and shows Account No. / Transaction ID values there.
 
 = 1.3 =
 Fixes activation event tracking in Shakvaro WP Insights so (re)activations are correctly reported.

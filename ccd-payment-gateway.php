@@ -5,7 +5,7 @@
  * Plugin URI: https://wordpress.org/plugins/codecarebd-bkash-nagad-rocket-payoneer-gateway
  * Description: CodeCareBD - Bkash, Nagad, Rocket, Payoneer Gateway plugin is for WooCommerce. This plugin will help you to integrate Bkash, Nagad, Rocket, and Payoneer Payment Gateway.
  * Author: Shakil Ahamed
- * Version: 1.3.1
+ * Version: 1.3.2
  * Requires at least: 6.3
  * Requires PHP: 7.3
  * Tested up to: 7.0
@@ -22,7 +22,7 @@
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
 // Define plugin constants
-define('CCD_PAYMENT_GATEWAY_VERSION', '1.3');
+define('CCD_PAYMENT_GATEWAY_VERSION', '1.3.2');
 define('CCD_PAYMENT_GATEWAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CCD_PAYMENT_GATEWAY_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -77,6 +77,10 @@ if (is_plugin_active('woocommerce/woocommerce.php')) {
     add_action('woocommerce_order_details_after_customer_details', 'ccd_additional_info_order_review_fields_function');
 
     add_filter('woocommerce_account_orders_columns', 'ccd_admin_new_column_function');
+
+    add_action('woocommerce_my_account_my_orders_column_account_no', 'ccd_account_orders_account_no_column');
+
+    add_action('woocommerce_my_account_my_orders_column_tran_id', 'ccd_account_orders_tran_id_column');
 
     add_filter('manage_woocommerce_page_wc-orders_columns', 'ccd_admin_new_column_function_new_method');
 
@@ -554,11 +558,17 @@ function ccd_admin_new_column_function($columns)
 {
 
     $new_columns = (is_array($columns)) ? $columns : array();
-    unset($new_columns['order_actions']);
+
+    // WooCommerce uses 'order-actions' (hyphen) as the key; keep it as the last column.
+    $actions = isset($new_columns['order-actions']) ? $new_columns['order-actions'] : null;
+    unset($new_columns['order-actions']);
+
     $new_columns['account_no']     = esc_html__('Account No.', 'ccd-payment-gateway-domain');
     $new_columns['tran_id']     = esc_html__('Transaction ID', 'ccd-payment-gateway-domain');
 
-    $new_columns['order_actions'] = $columns['order_actions'];
+    if (null !== $actions) {
+        $new_columns['order-actions'] = $actions;
+    }
     return $new_columns;
 }
 
@@ -643,6 +653,22 @@ function ccd_admin_column_value_function($column)
     } elseif ($column === 'tran_id') {
         echo esc_attr($tran_id);
     }
+}
+
+
+/**
+ * My Account orders table column output.
+ */
+function ccd_account_orders_account_no_column($order)
+{
+    list($account) = ccd_get_order_column_values($order);
+    echo esc_html($account);
+}
+
+function ccd_account_orders_tran_id_column($order)
+{
+    list(, $tran_id) = ccd_get_order_column_values($order);
+    echo esc_html($tran_id);
 }
 
 
